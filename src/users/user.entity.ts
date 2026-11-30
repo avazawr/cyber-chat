@@ -1,5 +1,7 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
+export type Role = 'member' | 'moderator';
+
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
@@ -10,4 +12,7 @@ export class User {
 
   @Column()
   passwordHash: string;
+
+  @Column({ type: 'text', default: 'member' })
+  role: Role;
 }

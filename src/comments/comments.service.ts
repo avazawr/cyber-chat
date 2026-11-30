@@ -40,7 +40,7 @@ export class CommentsService {
     if (!comment) {
       throw new NotFoundException('Comment not found');
     }
-    if (comment.author !== user.username) {
+    if (comment.author !== user.username && user.role !== 'moderator') {
       throw new ForbiddenException('Only the author may deleted the comment');
     }
 

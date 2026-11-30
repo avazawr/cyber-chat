@@ -1,7 +1,8 @@
 import type { Request } from 'express';
+import { Role } from '../users/user.entity.js';
 
-export type JwtPayload = { sub: string; username: string };
+export type JwtPayload = { sub: string; username: string; role: Role };
 
-export type AuthUser = { id: string; username: string };
+export type AuthUser = { id: string; username: string; role: Role };
 
 export type AuthenticatedRequest = Request & { user: AuthUser };

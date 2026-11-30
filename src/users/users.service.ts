@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { User } from './user.entity.js';
+import { Role, User } from './user.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -31,5 +31,14 @@ export class UsersService {
     }
     const user = this.users.create({ username, passwordHash });
     return this.users.save(user);
+  }
+
+  async setRole(username: string, role: Role): Promise<void> {
+    const user = await this.findByUsername(username);
+    if (!user) {
+      throw new NotFoundException(`User with username ${username} not found`);
+    }
+    user.role = role;
+    await this.users.save(user);
   }
 }

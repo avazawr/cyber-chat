@@ -30,6 +30,10 @@ export class AuthService {
     if (!user || !(await argon2.verify(user.passwordHash, dto.password))) {
       throw new UnauthorizedException('Invalid username or password');
     }
-    return this.jwtService.signAsync({ sub: user.id, username: user.username });
+    return this.jwtService.signAsync({
+      sub: user.id,
+      username: user.username,
+      role: user.role,
+    });
   }
 }

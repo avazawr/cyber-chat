@@ -113,7 +113,7 @@ export class ThreadsService implements OnApplicationBootstrap {
   async remove(threadId: string, user: AuthUser) {
     const thread = await this.findOneOrThrow(threadId);
 
-    if (thread.author !== user.username) {
+    if (thread.author !== user.username && user.role !== 'moderator') {
       throw new ForbiddenException('Only the author may edit this thread');
     }
 
@@ -151,5 +151,11 @@ export class ThreadsService implements OnApplicationBootstrap {
     await this.findById(threadId);
 
     return this.commentsService.create(threadId, payload);
+  }
+
+  async setModerationNote(threadId: string, note: string) {
+    const thread = await this.findOneOrThrow(threadId);
+    thread.moderationNote = note;
+    return this.threads.save(thread);
   }
 }

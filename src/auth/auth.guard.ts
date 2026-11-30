@@ -34,7 +34,11 @@ export class AuthGuard implements CanActivate {
 
     try {
       const payload = await this.jwtService.verifyAsync<JwtPayload>(token);
-      request.user = { id: payload.sub, username: payload.username };
+      request.user = {
+        id: payload.sub,
+        username: payload.username,
+        role: payload.role,
+      };
     } catch {
       throw new UnauthorizedException();
     }
