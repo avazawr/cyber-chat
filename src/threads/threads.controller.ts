@@ -82,8 +82,9 @@ export class ThreadsController {
   async updateThread(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: UpdateThreadDto,
+    @CurrentUser() user: AuthUser,
   ): Promise<ThreadResponseDto> {
-    const result = await this.threadsService.update(id, body);
+    const result = await this.threadsService.update(id, body, user);
     return plainToInstance(ThreadResponseDto, result, {
       excludeExtraneousValues: true,
     });
@@ -106,7 +107,10 @@ export class ThreadsController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  deleteThread(@Param('id', ParseUUIDPipe) id: string) {
-    return this.threadsService.remove(id);
+  deleteThread(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.threadsService.remove(id, user);
   }
 }

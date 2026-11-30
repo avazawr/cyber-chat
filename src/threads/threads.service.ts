@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Injectable,
   NotFoundException,
   OnApplicationBootstrap,
@@ -11,6 +12,7 @@ import { Comment } from '../comments/comment.entity.js';
 import { CreateThreadDto } from './dto/create-thread.dto.js';
 import { CreateCommentDto } from '../comments/dto/create-comment.dto.js';
 import { UpdateThreadDto } from './dto/update-thread.dto.js';
+import { AuthUser } from '../auth/auth.types.js';
 
 const sampleThreads: CreateThreadDto[] = [
   // {
@@ -63,6 +65,14 @@ export class ThreadsService implements OnApplicationBootstrap {
     );
   }
 
+  private async findOneOrThrow(id: string): Promise<Thread> {
+    const thread = await this.threads.findOneBy({ id });
+    if (!thread) {
+      throw new NotFoundException(`Thread with ID ${id} not found`);
+    }
+    return thread;
+  }
+
   async findById(id: string): Promise<Thread> {
     const thread = await this.threads.findOne({
       where: { id },
@@ -86,18 +96,28 @@ export class ThreadsService implements OnApplicationBootstrap {
     return this.threads.save(thread);
   }
 
-  async update(id: string, dto: UpdateThreadDto): Promise<Thread> {
-    const thread = await this.findById(id);
+  async update(
+    id: string,
+    dto: UpdateThreadDto,
+    user: AuthUser,
+  ): Promise<Thread> {
+    const thread = await this.findOneOrThrow(id);
+
+    if (thread.author !== user.username) {
+      throw new ForbiddenException('Only the author may edit this thread');
+    }
     this.threads.merge(thread, dto);
     return this.threads.save(thread);
   }
 
-  async remove(threadId: string) {
-    const result = await this.threads.delete(threadId);
+  async remove(threadId: string, user: AuthUser) {
+    const thread = await this.findOneOrThrow(threadId);
 
-    if (!result.affected) {
-      throw new NotFoundException('Thread not found');
+    if (thread.author !== user.username) {
+      throw new ForbiddenException('Only the author may edit this thread');
     }
+
+    return this.threads.remove(thread);
   }
 
   async getAuthorStats(): Promise<AuthorStats[]> {

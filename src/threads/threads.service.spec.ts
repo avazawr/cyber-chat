@@ -50,14 +50,17 @@ describe('ThreadsService', () => {
   it('addComment for a thread that does not exist', async () => {
     threads.findOne.mockResolvedValue(null);
 
-    const comment: CreateCommentDto = {
-      author: 'author name',
-      body: 'text',
-    };
+    // const comment: CreateCommentDto = {
+    //   author: 'author name',
+    //   body: 'text',
+    // };
 
-    await expect(service.addComment('unknown', comment)).rejects.toThrow(
-      NotFoundException,
-    );
+    await expect(
+      service.addComment('unknown', {
+        author: 'author name',
+        body: 'text',
+      }),
+    ).rejects.toThrow(NotFoundException);
 
     expect(commentsService.create).not.toHaveBeenCalled();
   });

@@ -43,7 +43,7 @@ describe('ThreadsService with a database', () => {
       body: 'Comment Text',
     });
 
-    await threadsService.remove(newthread.id);
+    await threadsService.remove(newthread.id, { id: 'u1', username: 'Author' });
 
     await expect(commentsService.findById(newComment.id)).rejects.toThrow(
       NotFoundException,
@@ -61,7 +61,10 @@ describe('ThreadsService with a database', () => {
       body: 'Comment Text',
     });
 
-    await commentsService.markDeleted(newComment.id);
+    await commentsService.markDeleted(newComment.id, {
+      id: 'u1',
+      username: 'Comment Author',
+    });
 
     const thread = await threadsService.findById(newthread.id);
 

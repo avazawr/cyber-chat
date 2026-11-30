@@ -1,9 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 
 import { Comment } from './comment.entity.js';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
+import { AuthUser } from '../auth/auth.types.js';
 
 @Injectable()
 export class CommentsService {
@@ -30,12 +35,15 @@ export class CommentsService {
     return this.comments.save(comment);
   }
 
-  async markDeleted(id: string) {
+  async markDeleted(id: string, user: AuthUser) {
     const comment = await this.findById(id);
-
     if (!comment) {
       throw new NotFoundException('Comment not found');
     }
+    if (comment.author !== user.username) {
+      throw new ForbiddenException('Only the author may deleted the comment');
+    }
+
     comment.body = 'deleted';
     return this.comments.save(comment);
   }
