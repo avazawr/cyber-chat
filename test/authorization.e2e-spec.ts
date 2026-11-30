@@ -191,12 +191,50 @@ describe('Users (e2e)', () => {
     await request(app.getHttpServer())
       .put(`/threads/${threadId}/moderation-note`)
       .set('Authorization', `Bearer ${token1}`)
+      .send({ note: 'note content' })
       .expect(403);
 
     //Moderator create note
     await request(app.getHttpServer())
       .put(`/threads/${threadId}/moderation-note`)
       .set('Authorization', `Bearer ${token2}`)
+      .send({ note: 'note content' })
       .expect(204);
+  });
+
+  //moderator sets a note on a thread and reads it back via GET
+  it('moderator sets a note on a thread and reads it back via GET', async () => {
+    await signUp('Bob', 'moderator');
+    const user2 = await signIn('Bob');
+
+    const token2 = user2.body.accessToken;
+
+    // Create thread
+    const response = await request(app.getHttpServer())
+      .post('/threads')
+      .set('Authorization', `Bearer ${token2}`)
+      .send({
+        title: 'Hello',
+        body: 'My 1nd thread',
+      })
+      .expect(201);
+
+    // Create moderation-note
+    const threadId = response.body.id;
+
+    //Moderator create a note
+    await request(app.getHttpServer())
+      .put(`/threads/${threadId}/moderation-note`)
+      .set('Authorization', `Bearer ${token2}`)
+      .send({ note: 'note content' })
+      .expect(204);
+
+    //Moderator get the note
+    const result = await request(app.getHttpServer())
+      .get(`/threads/${threadId}/moderation-note`)
+      .set('Authorization', `Bearer ${token2}`)
+      .expect(200);
+
+    expect(result.body).toEqual({ note: 'note content' });
   });
 });

@@ -158,4 +158,9 @@ export class ThreadsService implements OnApplicationBootstrap {
     thread.moderationNote = note;
     return this.threads.save(thread);
   }
+
+  async getModerationNote(threadId: string) {
+    const thread = await this.findOneOrThrow(threadId);
+    return { note: thread.moderationNote || null };
+  }
 }
